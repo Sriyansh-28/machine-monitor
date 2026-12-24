@@ -1,0 +1,22 @@
+# For machines with Docker:  docker compose up -d db    (only the database)
+#                            docker compose up --build  (the database and the service)
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust # reachable from this machine only
+      POSTGRES_DB: machine_monitor
+    ports: ["127.0.0.1:5440:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      retries: 30
+  app:
+    build: .
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql://postgres@db:5432/machine_monitor
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db:
+        condition: service_healthy

@@ -1,0 +1,9 @@
+# Send only what the image needs, and never local secrets or data.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!alembic.ini
+!migrations
+!src
+**/__pycache__
