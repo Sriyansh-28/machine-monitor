@@ -6,7 +6,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import timedelta
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -25,11 +25,16 @@ NAME = re.compile(r"[a-z0-9-]+")
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     engine = make_engine(settings.database_url)
+    request_arrived = asyncio.Event()
+
+    async def note_request() -> None:
+        """Only the API changes what the watcher looks at, so only the API wakes it."""
+        request_arrived.set()
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         quiet_after = timedelta(minutes=settings.quiet_after_minutes)
-        watcher = asyncio.create_task(watch_for_silence(engine, quiet_after))
+        watcher = asyncio.create_task(watch_for_silence(engine, quiet_after, request_arrived))
         yield
         watcher.cancel()
         engine.dispose()
@@ -38,7 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.settings = settings
     app.add_middleware(BodyLimit, max_bytes=1_000_000)
-    app.include_router(api.router)
+    app.include_router(api.router, dependencies=[Depends(note_request)])
 
     @app.get("/demo/{name}.json", include_in_schema=False)
     def demo_readings(name: str) -> FileResponse:

@@ -3,7 +3,7 @@
     uv run python scripts/smoke_test.py http://127.0.0.1:8000
 
 It uses only the standard library, so it runs anywhere. The free host puts an idle service to
-sleep and takes about a minute to wake it, so the first check is patient.
+sleep and may answer 502 while it wakes, so the first check is patient.
 """
 
 import argparse

@@ -55,8 +55,27 @@ async function call<T>(path: string, key?: string, body?: unknown): Promise<T> {
   return response.json();
 }
 
-export const startDemo = () => call<Demo>("/v1/demo", undefined, {});
-export const loadSlice = (failure: number) => call<Slice>(`/demo/failure-${failure}.json`);
+const TRIES = 6;
+
+/** The free host stops an idle service, and may answer 502 until it is up again. */
+export async function whenAwake<T>(
+  ask: () => Promise<T>,
+  pause = () => new Promise((done) => setTimeout(done, 3000)),
+): Promise<T> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await ask();
+    } catch (error) {
+      const waking = error instanceof HttpError && error.status === 502;
+      if (!waking || attempt === TRIES) throw error;
+      await pause();
+    }
+  }
+}
+
+export const startDemo = () => whenAwake(() => call<Demo>("/v1/demo", undefined, {}));
+export const loadSlice = (failure: number) =>
+  whenAwake(() => call<Slice>(`/demo/failure-${failure}.json`));
 export const sendReadings = (key: string, readings: object[]) =>
   call<object>("/v1/readings", key, { readings });
 export const getScores = (demo: Demo, after?: string) =>

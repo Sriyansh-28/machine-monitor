@@ -109,6 +109,8 @@ In normal use, 50 of these devices send 5 readings a second.
 - It averages four hours, so it needs about an hour to notice even a sudden failure.
 - Raw readings are kept for a week. A device that is offline for longer loses the oldest ones.
 - A free server sleeps when nobody uses it, and a sleeping server can't notice a silent device.
+- A real device that sends all day keeps the database awake, and Neon's free hours don't cover a
+  whole month of that. The free setup is for the demo, not for watching a real machine.
 - It has never run against a real machine.
 
 ## Run it
@@ -153,8 +155,13 @@ Python.
 
 ## Deploy
 
-[`render.yaml`](render.yaml) describes one free container on Render, with a free Postgres on Neon.
-The service refuses to start in production without `DATABASE_URL` and a real `SECRET_KEY`.
+It is built to run as one container on Railway's free plan, with a free Postgres on Neon. Railway
+finds the [`Dockerfile`](Dockerfile) by itself. It needs two variables, `DATABASE_URL` and
+`SECRET_KEY`, and the service refuses to start in production without them. Set the health check to
+`/healthz`, which leaves the database alone.
+
+Both free plans count the time they are awake. So the service closes its database connections when
+no real device is being watched and nobody is visiting, and then both can sleep.
 
 ## Data
 
