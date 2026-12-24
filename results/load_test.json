@@ -1,0 +1,23 @@
+{
+  "where": "Service, Postgres and the 50 devices on one laptop",
+  "hardware": {
+    "cpu": "Intel(R) Core(TM) i5-1035G1 CPU @ 1.00GHz",
+    "logical_cpus": 8,
+    "memory_gb": 7.8,
+    "system": "Windows 11"
+  },
+  "devices": 50,
+  "readings_per_request": 60,
+  "seconds": 41.0,
+  "requests": 1926,
+  "errors": 0,
+  "readings_confirmed": 115560,
+  "readings_stored": 115560,
+  "readings_stored_twice": 0,
+  "readings_per_second": 2820,
+  "latency_ms": {
+    "median": 1031,
+    "p95": 1609,
+    "p99": 1949
+  }
+}

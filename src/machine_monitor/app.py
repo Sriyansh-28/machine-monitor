@@ -1,13 +1,15 @@
 """The web service."""
 
 import asyncio
+import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import timedelta
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -16,6 +18,8 @@ from machine_monitor.body_limit import BodyLimit
 from machine_monitor.database import make_engine
 from machine_monitor.quiet import watch_for_silence
 from machine_monitor.settings import Settings
+
+NAME = re.compile(r"[a-z0-9-]+")
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -35,6 +39,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.add_middleware(BodyLimit, max_bytes=1_000_000)
     app.include_router(api.router)
+
+    @app.get("/demo/{name}.json", include_in_schema=False)
+    def demo_readings(name: str) -> FileResponse:
+        """Compressed when the image is built, so the small server never has to."""
+        path = settings.demo_folder / f"{name}.json.gz"
+        if not NAME.fullmatch(name) or not path.is_file():
+            raise HTTPException(404)
+        headers = {"Content-Encoding": "gzip", "Cache-Control": "public, max-age=3600"}
+        return FileResponse(path, media_type="application/json", headers=headers)
 
     @app.exception_handler(RequestValidationError)
     def refuse(_: Request, error: RequestValidationError) -> JSONResponse:
@@ -57,4 +70,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(503, "The database is not ready") from error
         return {"status": "ok", "schema": version}
 
+    if settings.web_folder.is_dir():
+        app.mount("/", StaticFiles(directory=settings.web_folder, html=True))
     return app

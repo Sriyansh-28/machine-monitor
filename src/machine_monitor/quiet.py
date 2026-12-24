@@ -10,6 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from machine_monitor.alert_book import change, log
 from machine_monitor.database import alerts, devices
+from machine_monitor.demo import delete_expired
 
 CHECK_EVERY_SECONDS = 60
 logger = logging.getLogger(__name__)
@@ -32,7 +33,11 @@ def open_quiet_alerts(
         literal("quiet"),
         literal(now),
         func.jsonb_build_object("last_heard_from", heard),
-    ).where(func.greatest(heard, listening_since) < now - quiet_after, ~already_reported)
+    ).where(
+        func.greatest(heard, listening_since) < now - quiet_after,
+        ~already_reported,
+        devices.c.expires_at.is_(None),  # a demo ends when the visitor closes the page
+    )
     query = insert(alerts).from_select(["device_id", "cause", "opened_at", "details"], silent)
     # The database allows one unresolved alert per device and cause, so a second is ignored.
     opened = conn.execute(query.on_conflict_do_nothing().returning(alerts.c.id)).scalars().all()
@@ -60,6 +65,7 @@ async def watch_for_silence(engine: Engine, quiet_after: timedelta) -> None:
 
     def check() -> None:
         with engine.begin() as conn:
+            delete_expired(conn, datetime.now(UTC))
             open_quiet_alerts(conn, datetime.now(UTC), listening_since, quiet_after)
 
     while True:

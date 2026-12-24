@@ -47,6 +47,10 @@ class Batch(BaseModel):
     readings: list[Reading] = Field(min_length=1, max_length=MAX_READINGS_PER_BATCH)
 
 
+class QuotaUsed(Exception):
+    """A demo device has stored all it may."""
+
+
 class Rejected(BaseModel):
     too_old: int = 0
     in_future: int = 0
@@ -109,9 +113,14 @@ def is_possible(reading: Any) -> bool:
 
 
 def store_batch(conn: Connection, device_id: int, batch: Batch, now: datetime) -> Receipt:
-    newest_before = conn.execute(
-        select(devices.c.last_reading_at).where(devices.c.id == device_id).with_for_update()
-    ).scalar_one()
+    device = conn.execute(
+        select(devices.c.last_reading_at, devices.c.readings_left)
+        .where(devices.c.id == device_id)
+        .with_for_update()
+    ).one()
+    newest_before = device.last_reading_at
+    if device.readings_left is not None and device.readings_left < len(batch.readings):
+        raise QuotaUsed
     rejected = Rejected()
     accepted: list[tuple[datetime, tuple[int | bool, ...]]] = []
     for reading in batch.readings:
@@ -141,7 +150,11 @@ def store_batch(conn: Connection, device_id: int, batch: Batch, now: datetime) -
     conn.execute(
         update(devices)
         .where(devices.c.id == device_id)
-        .values(last_seen_at=now, last_reading_at=newest)
+        .values(
+            last_seen_at=now,
+            last_reading_at=newest,
+            readings_left=devices.c.readings_left - len(new),
+        )
     )
     end_silence(conn, device_id, now)
     return Receipt(

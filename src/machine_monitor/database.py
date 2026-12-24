@@ -59,6 +59,9 @@ devices = Table(
     Column("key_hash", LargeBinary, nullable=False, unique=True),
     Column("last_seen_at", UtcDateTime),  # our clock: when it last sent anything
     Column("last_reading_at", UtcDateTime),  # its clock: the newest reading
+    # Only for demo devices. They are deleted after a while and can store only so much.
+    Column("expires_at", UtcDateTime, index=True),
+    Column("readings_left", Integer),
 )
 
 readings = Table(

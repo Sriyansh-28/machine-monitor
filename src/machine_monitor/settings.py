@@ -1,5 +1,6 @@
 """Settings, read from environment variables or a local .env file."""
 
+from pathlib import Path
 from typing import Literal, Self
 
 from pydantic import Field, SecretStr, field_validator, model_validator
@@ -23,6 +24,11 @@ class Settings(BaseSettings):
     secret_key: SecretStr = SecretStr(DEFAULT_SECRET_KEY)
     # A device that sends nothing for this long gets an alert.
     quiet_after_minutes: int = Field(default=15, ge=1)
+    # A demo device takes about 8 MB (measured), and the free database holds 1 GB.
+    max_demo_devices: int = Field(default=60, ge=0)
+    # The built web page and the demo readings. Without them, only the API is served.
+    web_folder: Path = Path("web/dist")
+    demo_folder: Path = Path("data/demo")
 
     @field_validator("database_url")
     @classmethod

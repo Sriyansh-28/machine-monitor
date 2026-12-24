@@ -10,8 +10,9 @@ from sqlalchemy import Column, ColumnElement, Connection, Row, Table, func, sele
 
 from machine_monitor.alert_book import NotAllowed, act
 from machine_monitor.database import alert_events, alerts, devices, minutes, operators
+from machine_monitor.demo import create_demo
 from machine_monitor.evaluate import shipped_detector
-from machine_monitor.ingest import Batch, Receipt, store_batch
+from machine_monitor.ingest import Batch, QuotaUsed, Receipt, store_batch
 from machine_monitor.keys import hash_key
 
 router = APIRouter(prefix="/v1")
@@ -46,8 +47,29 @@ def send_readings(
     request: Request, batch: Batch, device_id: Annotated[int, Depends(sending_device)]
 ) -> Receipt:
     """Store a batch of readings. Sending the same batch again is always safe."""
+    try:
+        with request.app.state.engine.begin() as conn:
+            return store_batch(conn, device_id, batch, datetime.now(UTC))
+    except QuotaUsed as error:
+        raise HTTPException(403, "This demo device has stored all it may") from error
+
+
+class Demo(BaseModel):
+    device_id: int
+    device_key: str
+    operator_key: str
+    expires_at: datetime
+
+
+@router.post("/demo", tags=["demo"], status_code=201)
+def start_demo(request: Request) -> Demo:
+    """A private device for one visitor, and a key to watch it. Both disappear after two hours."""
+    settings = request.app.state.settings
     with request.app.state.engine.begin() as conn:
-        return store_batch(conn, device_id, batch, datetime.now(UTC))
+        demo = create_demo(conn, settings.secret_key, settings.max_demo_devices, datetime.now(UTC))
+    if demo is None:
+        raise HTTPException(503, "Too many demos are running. Please try again in a while")
+    return Demo(**demo)
 
 
 class Event(BaseModel):

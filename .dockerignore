@@ -6,4 +6,9 @@
 !alembic.ini
 !migrations
 !src
+!training
+!results/score.json
+!web
+web/node_modules
+web/dist
 **/__pycache__
