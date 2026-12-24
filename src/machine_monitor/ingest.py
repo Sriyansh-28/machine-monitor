@@ -15,14 +15,13 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, create_model
 from sqlalchemy import Connection, delete, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 
+from machine_monitor.clock import to_minute, to_moment
 from machine_monitor.database import devices, minutes, readings
 from machine_monitor.evaluate import (
     Span,
     affected,
-    score_minutes,
+    evaluate,
     shipped_detector,
-    to_minute,
-    to_moment,
 )
 from machine_monitor.features import minute_sums
 from machine_monitor.quiet import end_silence
@@ -137,7 +136,7 @@ def store_batch(conn: Connection, device_id: int, batch: Batch, now: datetime) -
         changed = Span(to_minute(min(new)), to_minute(max(new)))
         waiting = to_minute(newest_before) if newest_before else None
         span = affected(changed, waiting, to_minute(newest))
-        score_minutes(conn, shipped_detector(), device_id, span)
+        evaluate(conn, shipped_detector(), device_id, span, to_minute(newest))
         forget_old(conn, device_id, newest)
     conn.execute(
         update(devices)

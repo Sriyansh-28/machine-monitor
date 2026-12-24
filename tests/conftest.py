@@ -14,8 +14,9 @@ from psycopg import sql
 from sqlalchemy import Engine, make_url, select, text
 
 from machine_monitor.app import create_app
-from machine_monitor.database import make_engine, metadata, minutes, readings
+from machine_monitor.database import alerts, make_engine, metadata, minutes, readings
 from machine_monitor.keys import add_device as register
+from machine_monitor.keys import add_operator
 from machine_monitor.settings import Settings
 from training.dataset import Readings, load
 
@@ -108,6 +109,18 @@ def add_device(engine: Engine, settings: Settings) -> AddDevice:
     return add
 
 
+@pytest.fixture
+def operator(engine: Engine, settings: Settings) -> Callable[..., dict[str, str]]:
+    """Adds a person and returns the headers that identify them."""
+
+    def add(name: str = "Asha", device_id: int | None = None) -> dict[str, str]:
+        with engine.begin() as conn:
+            key = add_operator(conn, settings.secret_key, name, device_id)
+        return {"Authorization": f"Bearer {key}"}
+
+    return add
+
+
 def state_of(engine: Engine, device_id: int) -> dict[str, list[Any]]:
     """Everything the service derived for one device, without the device's own number."""
     state = {}
@@ -116,4 +129,9 @@ def state_of(engine: Engine, device_id: int) -> dict[str, list[Any]]:
             columns = [column for column in table.c if column.name != "device_id"]
             query = select(*columns).where(table.c.device_id == device_id).order_by(moment)
             state[table.name] = [tuple(row) for row in conn.execute(query)]
+        # Alerts, without their number, when they were noticed, and those that were withdrawn.
+        hidden = {"id", "device_id", "created_at", "withdrawn"}
+        columns = [column for column in alerts.c if column.name not in hidden]
+        query = select(*columns).where(alerts.c.device_id == device_id, ~alerts.c.withdrawn)
+        state["alerts"] = [tuple(row) for row in conn.execute(query.order_by(alerts.c.opened_at))]
     return state
