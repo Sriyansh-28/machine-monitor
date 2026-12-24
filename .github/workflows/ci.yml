@@ -57,7 +57,9 @@ jobs:
       - run: uv sync --locked
       - run: uv run python -m training.download
       - run: uv run python -m training.check_data
-      - run: git diff --exit-code -- results docs/data-report.md
+      - run: uv run python -m training.train
+      - run: uv run python -m training.score
+      - run: git diff --exit-code -- results models src docs/data-report.md docs/results.md
 
   image:
     runs-on: ubuntu-latest

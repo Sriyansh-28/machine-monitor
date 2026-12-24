@@ -1,0 +1,301 @@
+{
+  "rule": {
+    "version": "rule-83bb5f92",
+    "open_above": 0.372556,
+    "close_below": 0.236175,
+    "failures": [
+      {
+        "failure": 1,
+        "reported_start": "2020-04-18 00:00",
+        "reported_end": "2020-04-18 23:59",
+        "caught": true,
+        "opened_at": "2020-04-18 01:50",
+        "lead_minutes": -110,
+        "closed_before_the_start": false
+      },
+      {
+        "failure": 2,
+        "reported_start": "2020-05-29 23:30",
+        "reported_end": "2020-05-30 06:00",
+        "caught": true,
+        "opened_at": "2020-05-30 00:36",
+        "lead_minutes": -66,
+        "closed_before_the_start": false
+      },
+      {
+        "failure": 3,
+        "reported_start": "2020-06-05 10:00",
+        "reported_end": "2020-06-07 14:30",
+        "caught": true,
+        "opened_at": "2020-06-05 11:07",
+        "lead_minutes": -67,
+        "closed_before_the_start": false
+      },
+      {
+        "failure": 4,
+        "reported_start": "2020-07-15 14:30",
+        "reported_end": "2020-07-15 19:00",
+        "caught": true,
+        "opened_at": "2020-07-15 06:59",
+        "lead_minutes": 451,
+        "closed_before_the_start": false
+      }
+    ],
+    "caught": 4,
+    "false_alarms": 8,
+    "weeks_judged": 13.82,
+    "false_alarms_per_week": 0.58,
+    "false_alarm_list": [
+      {
+        "opened_at": "2020-04-20 06:50",
+        "open_hours": 21.6,
+        "percent_under_load": 40,
+        "reasons": [
+          "under_load",
+          "motor_on",
+          "TP3"
+        ]
+      },
+      {
+        "opened_at": "2020-05-13 15:14",
+        "open_hours": 15.3,
+        "percent_under_load": 41,
+        "reasons": [
+          "under_load",
+          "DV_pressure",
+          "H1"
+        ]
+      },
+      {
+        "opened_at": "2020-05-19 23:32",
+        "open_hours": 32.4,
+        "percent_under_load": 41,
+        "reasons": [
+          "under_load",
+          "DV_pressure",
+          "H1"
+        ]
+      },
+      {
+        "opened_at": "2020-06-02 21:52",
+        "open_hours": 1.6,
+        "percent_under_load": 46,
+        "reasons": [
+          "under_load",
+          "H1",
+          "TP3"
+        ]
+      },
+      {
+        "opened_at": "2020-06-22 16:52",
+        "open_hours": 63.5,
+        "percent_under_load": 40,
+        "reasons": [
+          "under_load",
+          "H1",
+          "TP2"
+        ]
+      },
+      {
+        "opened_at": "2020-07-08 18:36",
+        "open_hours": 6.8,
+        "percent_under_load": 39,
+        "reasons": [
+          "under_load",
+          "H1",
+          "TP2"
+        ]
+      },
+      {
+        "opened_at": "2020-07-17 06:48",
+        "open_hours": 2.4,
+        "percent_under_load": 50,
+        "reasons": [
+          "under_load",
+          "H1",
+          "TP3"
+        ]
+      },
+      {
+        "opened_at": "2020-07-22 08:34",
+        "open_hours": 7.7,
+        "percent_under_load": 40,
+        "reasons": [
+          "under_load",
+          "motor_on",
+          "Motor_current"
+        ]
+      }
+    ]
+  },
+  "model": {
+    "version": "model-cf35fef6",
+    "open_above": 112.678644,
+    "close_below": 60.992272,
+    "failures": [
+      {
+        "failure": 1,
+        "reported_start": "2020-04-18 00:00",
+        "reported_end": "2020-04-18 23:59",
+        "caught": true,
+        "opened_at": "2020-04-18 01:04",
+        "lead_minutes": -64,
+        "closed_before_the_start": false
+      },
+      {
+        "failure": 2,
+        "reported_start": "2020-05-29 23:30",
+        "reported_end": "2020-05-30 06:00",
+        "caught": true,
+        "opened_at": "2020-05-29 23:57",
+        "lead_minutes": -27,
+        "closed_before_the_start": false
+      },
+      {
+        "failure": 3,
+        "reported_start": "2020-06-05 10:00",
+        "reported_end": "2020-06-07 14:30",
+        "caught": true,
+        "opened_at": "2020-06-03 10:56",
+        "lead_minutes": 2824,
+        "closed_before_the_start": true
+      },
+      {
+        "failure": 4,
+        "reported_start": "2020-07-15 14:30",
+        "reported_end": "2020-07-15 19:00",
+        "caught": true,
+        "opened_at": "2020-07-14 02:29",
+        "lead_minutes": 2161,
+        "closed_before_the_start": true
+      }
+    ],
+    "caught": 4,
+    "false_alarms": 12,
+    "weeks_judged": 13.82,
+    "false_alarms_per_week": 0.87,
+    "false_alarm_list": [
+      {
+        "opened_at": "2020-04-20 05:22",
+        "open_hours": 23.8,
+        "percent_under_load": 17,
+        "reasons": [
+          "under_load",
+          "motor_on",
+          "H1"
+        ]
+      },
+      {
+        "opened_at": "2020-04-25 01:04",
+        "open_hours": 50.5,
+        "percent_under_load": 20,
+        "reasons": [
+          "H1",
+          "under_load",
+          "Motor_current"
+        ]
+      },
+      {
+        "opened_at": "2020-04-29 04:04",
+        "open_hours": 3.7,
+        "percent_under_load": 37,
+        "reasons": [
+          "H1",
+          "DV_pressure",
+          "TP3"
+        ]
+      },
+      {
+        "opened_at": "2020-05-13 14:22",
+        "open_hours": 16.2,
+        "percent_under_load": 21,
+        "reasons": [
+          "DV_pressure",
+          "H1",
+          "under_load"
+        ]
+      },
+      {
+        "opened_at": "2020-05-19 02:20",
+        "open_hours": 5.6,
+        "percent_under_load": 29,
+        "reasons": [
+          "under_load",
+          "H1",
+          "Motor_current"
+        ]
+      },
+      {
+        "opened_at": "2020-05-19 23:04",
+        "open_hours": 32.9,
+        "percent_under_load": 31,
+        "reasons": [
+          "DV_pressure",
+          "under_load",
+          "H1"
+        ]
+      },
+      {
+        "opened_at": "2020-06-01 15:45",
+        "open_hours": 3.5,
+        "percent_under_load": 34,
+        "reasons": [
+          "H1",
+          "DV_pressure",
+          "Motor_current"
+        ]
+      },
+      {
+        "opened_at": "2020-06-02 21:52",
+        "open_hours": 1.9,
+        "percent_under_load": 46,
+        "reasons": [
+          "under_load",
+          "H1",
+          "motor_on"
+        ]
+      },
+      {
+        "opened_at": "2020-06-22 16:47",
+        "open_hours": 63.6,
+        "percent_under_load": 39,
+        "reasons": [
+          "H1",
+          "Motor_current",
+          "TP2"
+        ]
+      },
+      {
+        "opened_at": "2020-07-08 18:12",
+        "open_hours": 4.6,
+        "percent_under_load": 34,
+        "reasons": [
+          "under_load",
+          "TP3",
+          "motor_on"
+        ]
+      },
+      {
+        "opened_at": "2020-07-17 06:48",
+        "open_hours": 2.5,
+        "percent_under_load": 50,
+        "reasons": [
+          "under_load",
+          "TP3",
+          "TP2"
+        ]
+      },
+      {
+        "opened_at": "2020-07-22 07:16",
+        "open_hours": 9.6,
+        "percent_under_load": 19,
+        "reasons": [
+          "under_load",
+          "motor_on",
+          "DV_pressure"
+        ]
+      }
+    ]
+  },
+  "shipped": "rule"
+}
