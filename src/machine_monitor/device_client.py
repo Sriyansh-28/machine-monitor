@@ -13,6 +13,7 @@ the free server being asleep: the batch waits until the server is awake.
 import json
 import os
 import random
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -46,6 +47,16 @@ def post(url: str, body: bytes, key: str) -> int:
         return error.code
 
 
+def sync_folder(folder: Path) -> None:
+    """Make a new file name survive a power cut. Windows has no such call for folders."""
+    if sys.platform != "win32":
+        handle = os.open(folder, os.O_RDONLY)
+        try:
+            os.fsync(handle)
+        finally:
+            os.close(handle)
+
+
 class DeviceClient:
     def __init__(self, url: str, key: str, folder: Path, post: Post = post) -> None:
         self.url = url.rstrip("/") + "/v1/readings"
@@ -66,6 +77,7 @@ class DeviceClient:
             file.flush()
             os.fsync(file.fileno())
         unfinished.replace(self.outbox / name)
+        sync_folder(self.outbox)
 
     def _next_number(self) -> int:
         """Always higher than the last one, even if the clock stands still or is set back."""

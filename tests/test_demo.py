@@ -67,3 +67,14 @@ def test_demo_readings_are_served_compressed(settings: Settings, tmp_path: Path)
         assert reply.headers["content-encoding"] == "gzip"
         assert client.get("/demo/failure-9.json").status_code == 404
         assert client.get("/demo/..%2Fsecret.json").status_code == 404
+
+
+def test_a_batch_that_used_the_last_places_can_still_be_sent_again(
+    client: TestClient, engine: Engine
+) -> None:
+    """The reply can get lost, and then the device sends the same batch once more."""
+    demo = client.post("/v1/demo").json()
+    with engine.begin() as conn:
+        conn.execute(update(devices).values(readings_left=10))
+    assert send(client, demo["device_key"], batch(10))["stored"] == 10
+    assert send(client, demo["device_key"], batch(10))["duplicates"] == 10

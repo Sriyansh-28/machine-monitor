@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from test_ingest import batch
 
+from machine_monitor import device_client
 from machine_monitor.device_client import DeviceClient, KeyRefused
 
 
@@ -118,3 +119,18 @@ def test_a_reply_that_got_lost_does_not_store_anything_twice(
     assert not sender.flush()
     assert sender.flush()
     assert len(state_of(engine, account.id)["readings"]) == 12
+
+
+def test_the_new_name_is_written_to_disk_too(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Otherwise a power cut just after saving could still lose the file on Linux."""
+    synced: list[list[Path]] = []
+
+    def note(folder: Path) -> None:
+        synced.append(sorted(folder.glob("*.json")))
+
+    monkeypatch.setattr(device_client, "sync_folder", note, raising=False)
+    client = device(tmp_path, Server())
+    client.save([{"n": 1}])
+    assert synced == [client.waiting()]

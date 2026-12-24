@@ -119,8 +119,6 @@ def store_batch(conn: Connection, device_id: int, batch: Batch, now: datetime) -
         .with_for_update()
     ).one()
     newest_before = device.last_reading_at
-    if device.readings_left is not None and device.readings_left < len(batch.readings):
-        raise QuotaUsed
     rejected = Rejected()
     accepted: list[tuple[datetime, tuple[int | bool, ...]]] = []
     for reading in batch.readings:
@@ -139,6 +137,9 @@ def store_batch(conn: Connection, device_id: int, batch: Batch, now: datetime) -
         rejected.too_old = sum(ts < cutoff for ts, _ in accepted)
         accepted = [row for row in accepted if row[0] >= cutoff]
     new = insert_readings(conn, device_id, accepted)
+    # Only new readings count, so sending a stored batch again always works. This undoes the insert.
+    if device.readings_left is not None and len(new) > device.readings_left:
+        raise QuotaUsed
     conflicts = count_conflicts(conn, device_id, accepted) if len(new) < len(accepted) else 0
     if new and newest:
         rebuild_minutes(conn, device_id, {start_of_minute(ts) for ts in new})
