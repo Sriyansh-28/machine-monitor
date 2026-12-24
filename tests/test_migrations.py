@@ -1,9 +1,9 @@
 from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
+from conftest import alembic_config
 from sqlalchemy import Engine, inspect
 
-from conftest import alembic_config
 from machine_monitor.database import metadata
 
 

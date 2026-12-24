@@ -1,0 +1,286 @@
+{
+  "sampling": {
+    "rows": 1516948,
+    "first": "2020-02-01 00:00",
+    "last": "2020-09-01 03:59",
+    "median_step_seconds": 10.0,
+    "percent_of_steps_9_to_13_seconds": 99.98,
+    "duplicate_times": 0,
+    "out_of_order": 0,
+    "percent_of_time_covered": 82.4,
+    "gaps_over_1_minute": 331,
+    "gaps_over_1_hour": 160,
+    "hours_missing_in_gaps": 910,
+    "longest_gap_hours": 48.0,
+    "longest_gap_from": "2020-04-25 01:10"
+  },
+  "page_claims": {
+    "percent_oil_level_on": 90.4,
+    "constant_in_february": [
+      "Oil_level",
+      "Caudal_impulses"
+    ],
+    "median_current_under_load": 5.9,
+    "median_current_idling": 3.8,
+    "percent_dv_pressure_near_zero_when_not_loaded": 99.8,
+    "percent_comp_mirrors_load": 98.9,
+    "percent_tp3_under_7_bar_when_lps_on": 84.1,
+    "hours_all_digital_signals_zero": 28.4,
+    "hours_load_signal_on_without_pressure": 31.4
+  },
+  "february": {
+    "TP2": 0.54,
+    "TP3": 8.96,
+    "H1": 8.4,
+    "DV_pressure": -0.02,
+    "Reservoirs": 8.96,
+    "Oil_temperature": 56.31,
+    "Motor_current": 1.25,
+    "COMP": 0.94,
+    "DV_eletric": 0.06,
+    "Towers": 0.97,
+    "MPG": 0.94,
+    "LPS": 0.0,
+    "Pressure_switch": 1.0,
+    "Oil_level": 1.0,
+    "Caudal_impulses": 1.0
+  },
+  "failures": [
+    {
+      "number": 1,
+      "reported_start": "2020-04-18 00:00",
+      "reported_end": "2020-04-18 23:59",
+      "percent_covered": 100,
+      "constant_load_from": "2020-04-18 00:23",
+      "minutes_after_reported_start": 24,
+      "day_before": {
+        "TP2": 0.19,
+        "TP3": 8.47,
+        "H1": 8.25,
+        "DV_pressure": -0.02,
+        "Reservoirs": 8.47,
+        "Oil_temperature": 50.45,
+        "Motor_current": 0.45,
+        "COMP": 0.83,
+        "DV_eletric": 0.02,
+        "Towers": 0.85,
+        "MPG": 0.83,
+        "LPS": 0.0,
+        "Pressure_switch": 0.86,
+        "Oil_level": 0.86,
+        "Caudal_impulses": 0.86
+      },
+      "during": {
+        "TP2": 8.52,
+        "TP3": 8.81,
+        "H1": 0.08,
+        "DV_pressure": 1.88,
+        "Reservoirs": 8.81,
+        "Oil_temperature": 74.13,
+        "Motor_current": 5.6,
+        "COMP": 0.01,
+        "DV_eletric": 0.99,
+        "Towers": 0.5,
+        "MPG": 0.01,
+        "LPS": 0.0,
+        "Pressure_switch": 0.99,
+        "Oil_level": 1.0,
+        "Caudal_impulses": 1.0
+      }
+    },
+    {
+      "number": 2,
+      "reported_start": "2020-05-29 23:30",
+      "reported_end": "2020-05-30 06:00",
+      "percent_covered": 101,
+      "constant_load_from": "2020-05-29 23:14",
+      "minutes_after_reported_start": -15,
+      "day_before": {
+        "TP2": 1.24,
+        "TP3": 9.02,
+        "H1": 7.75,
+        "DV_pressure": 0.01,
+        "Reservoirs": 9.02,
+        "Oil_temperature": 66.25,
+        "Motor_current": 2.13,
+        "COMP": 0.86,
+        "DV_eletric": 0.14,
+        "Towers": 0.93,
+        "MPG": 0.86,
+        "LPS": 0.0,
+        "Pressure_switch": 1.0,
+        "Oil_level": 1.0,
+        "Caudal_impulses": 1.0
+      },
+      "during": {
+        "TP2": 8.18,
+        "TP3": 8.4,
+        "H1": 0.07,
+        "DV_pressure": 1.92,
+        "Reservoirs": 8.4,
+        "Oil_temperature": 75.87,
+        "Motor_current": 5.57,
+        "COMP": 0.01,
+        "DV_eletric": 0.99,
+        "Towers": 0.5,
+        "MPG": 0.01,
+        "LPS": 0.0,
+        "Pressure_switch": 1.0,
+        "Oil_level": 1.0,
+        "Caudal_impulses": 1.0
+      }
+    },
+    {
+      "number": 3,
+      "reported_start": "2020-06-05 10:00",
+      "reported_end": "2020-06-07 14:30",
+      "percent_covered": 92,
+      "constant_load_from": "2020-06-05 09:48",
+      "minutes_after_reported_start": -12,
+      "day_before": {
+        "TP2": 0.99,
+        "TP3": 9.02,
+        "H1": 7.97,
+        "DV_pressure": 0.0,
+        "Reservoirs": 9.02,
+        "Oil_temperature": 63.83,
+        "Motor_current": 1.78,
+        "COMP": 0.89,
+        "DV_eletric": 0.11,
+        "Towers": 0.94,
+        "MPG": 0.89,
+        "LPS": 0.0,
+        "Pressure_switch": 1.0,
+        "Oil_level": 1.0,
+        "Caudal_impulses": 1.0
+      },
+      "during": {
+        "TP2": 7.89,
+        "TP3": 8.02,
+        "H1": -0.01,
+        "DV_pressure": 2.02,
+        "Reservoirs": 8.02,
+        "Oil_temperature": 75.52,
+        "Motor_current": 5.49,
+        "COMP": 0.0,
+        "DV_eletric": 1.0,
+        "Towers": 0.5,
+        "MPG": 0.0,
+        "LPS": 0.01,
+        "Pressure_switch": 1.0,
+        "Oil_level": 1.0,
+        "Caudal_impulses": 1.0
+      }
+    },
+    {
+      "number": 4,
+      "reported_start": "2020-07-15 14:30",
+      "reported_end": "2020-07-15 19:00",
+      "percent_covered": 100,
+      "constant_load_from": "2020-07-15 14:25",
+      "minutes_after_reported_start": -5,
+      "day_before": {
+        "TP2": 3.62,
+        "TP3": 9.11,
+        "H1": 5.49,
+        "DV_pressure": -0.0,
+        "Reservoirs": 9.11,
+        "Oil_temperature": 72.79,
+        "Motor_current": 4.37,
+        "COMP": 0.61,
+        "DV_eletric": 0.39,
+        "Towers": 0.8,
+        "MPG": 0.61,
+        "LPS": 0.0,
+        "Pressure_switch": 1.0,
+        "Oil_level": 1.0,
+        "Caudal_impulses": 1.0
+      },
+      "during": {
+        "TP2": 8.27,
+        "TP3": 8.21,
+        "H1": 0.24,
+        "DV_pressure": -0.01,
+        "Reservoirs": 8.2,
+        "Oil_temperature": 83.91,
+        "Motor_current": 5.51,
+        "COMP": 0.03,
+        "DV_eletric": 0.97,
+        "Towers": 0.51,
+        "MPG": 0.03,
+        "LPS": 0.33,
+        "Pressure_switch": 1.0,
+        "Oil_level": 1.0,
+        "Caudal_impulses": 1.0
+      }
+    }
+  ],
+  "long_runs": [
+    {
+      "start": "2020-03-12 00:16",
+      "end": "2020-03-12 11:49",
+      "hours": 11.6,
+      "failure": null
+    },
+    {
+      "start": "2020-03-27 07:12",
+      "end": "2020-03-27 11:38",
+      "hours": 4.4,
+      "failure": null
+    },
+    {
+      "start": "2020-03-28 23:05",
+      "end": "2020-03-29 19:49",
+      "hours": 20.7,
+      "failure": null
+    },
+    {
+      "start": "2020-04-12 11:50",
+      "end": "2020-04-12 23:36",
+      "hours": 11.8,
+      "failure": null
+    },
+    {
+      "start": "2020-04-18 00:23",
+      "end": "2020-04-19 01:55",
+      "hours": 25.5,
+      "failure": 1
+    },
+    {
+      "start": "2020-05-13 13:44",
+      "end": "2020-05-14 00:56",
+      "hours": 11.2,
+      "failure": null
+    },
+    {
+      "start": "2020-05-19 22:22",
+      "end": "2020-05-20 19:48",
+      "hours": 21.4,
+      "failure": null
+    },
+    {
+      "start": "2020-05-29 23:14",
+      "end": "2020-05-30 05:56",
+      "hours": 6.7,
+      "failure": 2
+    },
+    {
+      "start": "2020-06-05 09:48",
+      "end": "2020-06-06 15:55",
+      "hours": 30.1,
+      "failure": 3
+    },
+    {
+      "start": "2020-06-06 19:42",
+      "end": "2020-06-07 02:13",
+      "hours": 6.5,
+      "failure": 3
+    },
+    {
+      "start": "2020-06-07 03:05",
+      "end": "2020-06-07 14:19",
+      "hours": 11.2,
+      "failure": 3
+    }
+  ]
+}

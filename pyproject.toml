@@ -45,13 +45,13 @@ packages = ["src/machine_monitor"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["scripts"]
+pythonpath = ["."]
 addopts = "-ra --strict-markers"
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["src", "scripts", "tests"]
+src = ["src", "."]
 
 [tool.ruff.lint]
 select = ["B", "C4", "DTZ", "E", "F", "I", "PT", "PTH", "RET", "RUF", "S", "SIM", "UP", "W"]
@@ -64,10 +64,12 @@ ignore = [
 
 [tool.mypy]
 python_version = "3.12"
-files = ["src", "scripts"]
+files = ["src", "scripts", "training"]
 strict = true
+warn_return_any = false # numpy indexing often returns Any
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
 module = ["sklearn.*", "pandas.*", "matplotlib.*", "pixeltable_pgserver.*"]
 ignore_missing_imports = true
+follow_imports = "skip"
