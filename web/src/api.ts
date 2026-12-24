@@ -57,7 +57,7 @@ async function call<T>(path: string, key?: string, body?: unknown): Promise<T> {
 
 const TRIES = 6;
 
-/** The free host stops an idle service, and may answer 502 until it is up again. */
+/** The free host stops an idle service. While it starts again, the host may answer 502 for it. */
 export async function whenAwake<T>(
   ask: () => Promise<T>,
   pause = () => new Promise((done) => setTimeout(done, 3000)),

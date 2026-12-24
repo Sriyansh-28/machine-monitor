@@ -1,5 +1,5 @@
 # One container: the service, the web page and the demo readings.
-# Training libraries and the dataset stay in the build stages, so it fits in 512 MB.
+# Training libraries and the dataset stay in the build stages, so it stays small.
 
 FROM node:24-alpine AS web
 WORKDIR /app/web
@@ -43,4 +43,4 @@ ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 APP_ENV=production PORT=8000 
     WEB_FOLDER=/app/web DEMO_FOLDER=/app/demo
 USER app
 EXPOSE 8000
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn machine_monitor.app:create_app --factory --host 0.0.0.0 --port $PORT"]
+CMD ["python", "-m", "machine_monitor.serve"]

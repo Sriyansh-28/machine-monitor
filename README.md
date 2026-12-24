@@ -108,7 +108,8 @@ In normal use, 50 of these devices send 5 readings a second.
   20 April one is an example.
 - It averages four hours, so it needs about an hour to notice even a sudden failure.
 - Raw readings are kept for a week. A device that is offline for longer loses the oldest ones.
-- A free server sleeps when nobody uses it, and a sleeping server can't notice a silent device.
+- The free host pauses the service between requests, and a paused service can't notice a silent
+  device. That alert needs a host that keeps running.
 - A real device that sends all day keeps the database awake, and Neon's free hours don't cover a
   whole month of that. The free setup is for the demo, not for watching a real machine.
 - It has never run against a real machine.
@@ -155,13 +156,13 @@ Python.
 
 ## Deploy
 
-It is built to run as one container on Railway's free plan, with a free Postgres on Neon. Railway
-finds the [`Dockerfile`](Dockerfile) by itself. It needs two variables, `DATABASE_URL` and
-`SECRET_KEY`, and the service refuses to start in production without them. Set the health check to
-`/healthz`, which leaves the database alone.
+It is built to run as one container on Vercel's free plan, with a free Postgres on Neon.
+[`vercel.json`](vercel.json) tells Vercel to build the [`Dockerfile`](Dockerfile), and to deploy
+only the `main` branch. It needs three variables: `DATABASE_URL`, `SECRET_KEY` and `PORT=8000`. The
+service refuses to start in production without the first two.
 
-Both free plans count the time they are awake. So the service closes its database connections when
-no real device is being watched and nobody is visiting, and then both can sleep.
+Neon's free plan counts the hours the database is awake. So the service closes its connections when
+no real device is being watched and nobody is visiting, and then the database can sleep.
 
 ## Data
 
