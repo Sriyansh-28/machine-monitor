@@ -1,17 +1,42 @@
 """The database tables, described once, and how to connect to them."""
 
+from datetime import UTC, datetime
+
 from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
     Column,
     DateTime,
+    Dialect,
     Engine,
+    ForeignKey,
     Identity,
+    Index,
     Integer,
+    LargeBinary,
     MetaData,
     Table,
     Text,
+    TypeDecorator,
     create_engine,
     func,
+    text,
 )
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+
+from machine_monitor.signals import ANALOG, DIGITAL
+
+
+class UtcDateTime(TypeDecorator[datetime]):
+    """A moment in time, always handed back in UTC whatever the server's own time zone is."""
+
+    impl = DateTime(timezone=True)
+    cache_ok = True
+
+    def process_result_value(self, value: datetime | None, dialect: Dialect) -> datetime | None:
+        return None if value is None else value.astimezone(UTC)
+
 
 metadata = MetaData(
     naming_convention={
@@ -28,8 +53,54 @@ devices = Table(
     metadata,
     Column("id", Integer, Identity(always=True), primary_key=True),
     Column("name", Text, nullable=False),
-    Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
+    Column("created_at", UtcDateTime, nullable=False, server_default=func.now()),
+    # A keyed hash. The key itself is shown once, when the device is added, and never stored.
+    Column("key_hash", LargeBinary, nullable=False, unique=True),
+    Column("last_seen_at", UtcDateTime),  # our clock: when it last sent anything
+    Column("last_reading_at", UtcDateTime),  # its clock: the newest reading
 )
+
+readings = Table(
+    "readings",
+    metadata,
+    # The key is what makes a repeated batch harmless: the same reading can't be stored twice.
+    Column("device_id", ForeignKey("devices.id", ondelete="CASCADE"), primary_key=True),
+    Column("ts", UtcDateTime, primary_key=True),
+    *(Column(name.lower(), Integer, nullable=False) for name in ANALOG),  # steps of 1/SCALE
+    *(Column(name.lower(), Boolean, nullable=False) for name in DIGITAL),
+)
+
+minutes = Table(
+    "minutes",
+    metadata,
+    Column("device_id", ForeignKey("devices.id", ondelete="CASCADE"), primary_key=True),
+    Column("minute", UtcDateTime, primary_key=True),
+    Column("count", Integer, nullable=False),
+    Column("sums", ARRAY(Integer), nullable=False),  # in the order of features.SUMMED
+)
+
+alerts = Table(
+    "alerts",
+    metadata,
+    Column("id", BigInteger, Identity(always=True), primary_key=True),
+    Column("device_id", ForeignKey("devices.id", ondelete="CASCADE"), nullable=False),
+    Column("cause", Text, nullable=False),
+    Column("status", Text, nullable=False, server_default="open"),
+    Column("opened_at", UtcDateTime, nullable=False),
+    Column("resolved_at", UtcDateTime),
+    Column("details", JSONB, nullable=False, server_default=text("'{}'::jsonb")),
+    CheckConstraint("cause IN ('failing', 'quiet')", name="cause"),
+    CheckConstraint("status IN ('open', 'acknowledged', 'resolved')", name="status"),
+    CheckConstraint("(status = 'resolved') = (resolved_at IS NOT NULL)", name="resolved_at"),
+)
+Index(
+    "uq_alerts_one_unresolved_per_cause",
+    alerts.c.device_id,
+    alerts.c.cause,
+    unique=True,
+    postgresql_where=alerts.c.status != "resolved",
+)
+Index("ix_alerts_device_id_opened_at", alerts.c.device_id, alerts.c.opened_at)
 
 
 def make_engine(database_url: str) -> Engine:

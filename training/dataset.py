@@ -2,11 +2,12 @@
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
 
-from machine_monitor.signals import SCALE, SIGNALS
+from machine_monitor.signals import ANALOG, SCALE, SIGNALS
 from training.download import CSV_SHA256, TARGET
 
 # Named after the checksum of the file it was made from, so it can't go stale.
@@ -29,6 +30,19 @@ class Readings:
     def signal(self, name: str) -> np.ndarray:
         """One signal in its real unit."""
         return self.values[:, SIGNALS.index(name)] / SCALE
+
+    def as_json(self) -> list[dict[str, Any]]:
+        """The readings as a device sends them. The file names no time zone, so we call it UTC."""
+        moments = np.datetime_as_string(self.seconds.astype("datetime64[s]"), timezone="UTC")
+        rows = [
+            [value / SCALE for value in row[: len(ANALOG)]]
+            + [value // SCALE for value in row[len(ANALOG) :]]
+            for row in self.values.tolist()
+        ]
+        return [
+            {"ts": moment, **dict(zip(SIGNALS, row, strict=True))}
+            for moment, row in zip(moments.tolist(), rows, strict=True)
+        ]
 
 
 def to_seconds(moment: str) -> int:

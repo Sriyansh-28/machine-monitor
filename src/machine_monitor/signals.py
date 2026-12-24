@@ -30,3 +30,15 @@ SIGNALS = (*ANALOG, *DIGITAL)
 
 # How often a compressor sends a reading.
 SECONDS_PER_READING = 10
+
+# What a working sensor can report. These are wide on purpose: they catch a broken sensor or a
+# wrong unit, not an unusual machine. Spotting the unusual is the detector's job.
+LIMITS = {
+    "TP2": (-1, 20),
+    "TP3": (-1, 20),
+    "H1": (-1, 20),
+    "DV_pressure": (-1, 20),
+    "Reservoirs": (-1, 20),
+    "Oil_temperature": (-40, 200),
+    "Motor_current": (-1, 100),
+}

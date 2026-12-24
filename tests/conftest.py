@@ -1,8 +1,9 @@
 """Shared fixtures. Every test that touches the database uses a real Postgres."""
 
 import os
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import Any, NamedTuple
 
 import psycopg
 import pytest
@@ -10,11 +11,13 @@ from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
 from psycopg import sql
-from sqlalchemy import Engine, make_url, text
+from sqlalchemy import Engine, make_url, select, text
 
 from machine_monitor.app import create_app
-from machine_monitor.database import make_engine, metadata
+from machine_monitor.database import make_engine, metadata, minutes, readings
+from machine_monitor.keys import add_device as register
 from machine_monitor.settings import Settings
+from training.dataset import Readings, load
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_TEST_URL = "postgresql+psycopg://postgres@127.0.0.1:5440/machine_monitor_test"
@@ -77,3 +80,40 @@ def engine(migrated_engine: Engine) -> Engine:
 def client(engine: Engine, settings: Settings) -> Iterator[TestClient]:
     with TestClient(create_app(settings)) as test_client:
         yield test_client
+
+
+class Device(NamedTuple):
+    id: int
+    key: str
+
+
+@pytest.fixture(scope="session")
+def dataset() -> Readings:
+    """The real MetroPT-3. Without it these tests fail, because skipping them would hide it."""
+    try:
+        return load()
+    except SystemExit as error:
+        pytest.fail(str(error))
+
+
+AddDevice = Callable[[str], Device]
+
+
+@pytest.fixture
+def add_device(engine: Engine, settings: Settings) -> AddDevice:
+    def add(name: str) -> Device:
+        with engine.begin() as conn:
+            return Device(*register(conn, settings.secret_key, name))
+
+    return add
+
+
+def state_of(engine: Engine, device_id: int) -> dict[str, list[Any]]:
+    """Everything the service derived for one device, without the device's own number."""
+    state = {}
+    with engine.connect() as conn:
+        for table, moment in ((readings, readings.c.ts), (minutes, minutes.c.minute)):
+            columns = [column for column in table.c if column.name != "device_id"]
+            query = select(*columns).where(table.c.device_id == device_id).order_by(moment)
+            state[table.name] = [tuple(row) for row in conn.execute(query)]
+    return state
