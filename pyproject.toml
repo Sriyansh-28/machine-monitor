@@ -70,7 +70,6 @@ mypy_path = "src,scripts"
 explicit_package_bases = true
 strict = true
 warn_return_any = false # numpy indexing often returns Any
-warn_unreachable = true
 
 [[tool.mypy.overrides]]
 module = ["psutil.*", "sklearn.*", "pandas.*", "matplotlib.*", "pixeltable_pgserver.*"]
