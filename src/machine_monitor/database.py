@@ -9,6 +9,7 @@ from sqlalchemy import (
     Column,
     DateTime,
     Dialect,
+    Double,
     Engine,
     ForeignKey,
     Identity,
@@ -77,6 +78,9 @@ minutes = Table(
     Column("minute", UtcDateTime, primary_key=True),
     Column("count", Integer, nullable=False),
     Column("sums", ARRAY(Integer), nullable=False),  # in the order of features.SUMMED
+    # Empty until the minute is over, and when there is not enough data to judge it.
+    Column("features", ARRAY(Double)),  # in the order of features.FEATURES
+    Column("score", Double),
 )
 
 alerts = Table(

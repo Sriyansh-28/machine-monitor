@@ -199,6 +199,18 @@ def test_a_malformed_reading_is_refused(
     assert client.post("/v1/readings", json=body, headers=headers).status_code == 422
 
 
+def test_a_refusal_says_where_the_problem_is_without_sending_the_batch_back(
+    client: TestClient, add_device: AddDevice
+) -> None:
+    rows = batch(500)
+    for row in rows[100:]:
+        row["COMP"] = 7
+    headers = {"Authorization": f"Bearer {add_device('one').key}"}
+    response = client.post("/v1/readings", json={"readings": rows}, headers=headers)
+    assert response.json()["detail"][0]["loc"] == ["body", "readings", 100, "COMP"]
+    assert len(response.content) < 2000
+
+
 def test_not_a_number_is_refused(client: TestClient, add_device: AddDevice) -> None:
     """Python's JSON parser accepts NaN, and one NaN would poison every average."""
     headers = {"Authorization": f"Bearer {add_device('one').key}"}

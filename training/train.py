@@ -13,7 +13,7 @@ from sklearn.covariance import LedoitWolf
 from machine_monitor.alerting import Limits, find_episodes
 from machine_monitor.detector import Detector
 from machine_monitor.features import FEATURES, minute_sums, window_features
-from training.dataset import load, to_seconds
+from training.dataset import Readings, load, to_seconds
 
 ROOT = Path(__file__).resolve().parent.parent
 MODELS = ROOT / "models"
@@ -22,6 +22,12 @@ TRAIN_FROM, THRESHOLD_FROM, SCORE_FROM = "2020-02-01", "2020-03-01", "2020-04-16
 MAX_ALERTS_PER_WEEK = 1
 MINUTES_PER_WEEK = 7 * 24 * 60
 CANDIDATES = 1001
+
+
+def build_features(data: Readings) -> tuple[np.ndarray, np.ndarray]:
+    """The minutes and their features, from the same two functions the live service calls."""
+    minutes = minute_sums(data.seconds, data.values)
+    return minutes.minute, window_features(minutes)
 
 
 def pick_limits(minutes: np.ndarray, scores: np.ndarray) -> tuple[float, Limits]:
@@ -56,14 +62,13 @@ def build(kind: str, february: np.ndarray, minutes: np.ndarray, features: np.nda
 
 def main() -> None:
     data = load().between(TRAIN_FROM, SCORE_FROM)
-    minutes = minute_sums(data.seconds, data.values)
-    features = window_features(minutes)
-    split = np.searchsorted(minutes.minute, to_seconds(THRESHOLD_FROM) // 60)
+    minutes, features = build_features(data)
+    split = np.searchsorted(minutes, to_seconds(THRESHOLD_FROM) // 60)
     february = features[:split]
     february = february[~np.isnan(february).any(axis=1)]
     print(f"Learning from {len(february):,} minutes of February, {len(FEATURES)} features")
     for kind in ("rule", "model"):
-        detector = build(kind, february, minutes.minute[split:], features[split:])
+        detector = build(kind, february, minutes[split:], features[split:])
         detector.save(MODELS / f"{kind}.json")
         print(
             f"{detector.version}: normal {detector.normal_score:.3f}, "

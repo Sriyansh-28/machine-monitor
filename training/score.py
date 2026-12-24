@@ -15,10 +15,10 @@ import numpy as np
 
 from machine_monitor.alerting import Episode, find_episodes
 from machine_monitor.detector import Detector
-from machine_monitor.features import FEATURES, minute_sums, window_features
+from machine_monitor.features import FEATURES
 from training.dataset import load, to_seconds
 from training.failures import FAILURES, Failure
-from training.train import MINUTES_PER_WEEK, MODELS, SCORE_FROM
+from training.train import MINUTES_PER_WEEK, MODELS, SCORE_FROM, build_features
 
 ROOT = Path(__file__).resolve().parent.parent
 SHIPPED = ROOT / "src" / "machine_monitor" / "detector.json"
@@ -171,12 +171,10 @@ was clearly doing something unusual.
 
 
 def main() -> None:
-    data = load()
-    minutes = minute_sums(data.seconds, data.values)
-    features = window_features(minutes)
+    minutes, features = build_features(load())
     detectors = {kind: Detector.load(MODELS / f"{kind}.json") for kind in ("rule", "model")}
     found: dict[str, Any] = {
-        kind: score(detector, minutes.minute, features) for kind, detector in detectors.items()
+        kind: score(detector, minutes, features) for kind, detector in detectors.items()
     }
     found["shipped"] = "model" if model_is_better(found["model"], found["rule"]) else "rule"
     detectors[found["shipped"]].save(SHIPPED)
