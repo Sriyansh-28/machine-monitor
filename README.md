@@ -7,6 +7,9 @@ The model is the small part. Most of the work went into what usually breaks arou
 that go offline and send late, data that arrives twice, features that differ between training and
 live use, and alerts nobody trusts.
 
+**[Try it live](https://machine-monitor-teal.vercel.app)**: press "Replay a failure" and acknowledge the
+alert. The service stops when nobody is visiting, so the first page can take a moment.
+
 ![Three days of readings around a real failure, with the alert](docs/img/demo.jpg)
 
 The page replays three days of real readings around a failure in about a minute. Your browser plays
@@ -156,7 +159,13 @@ Python.
 
 ## Deploy
 
-It is built to run as one container on Vercel's free plan, with a free Postgres on Neon.
+It runs at https://machine-monitor-teal.vercel.app as one container on Vercel's free plan, with a free
+Postgres on Neon. To check it, replay a failure through its public API:
+
+```sh
+uv run python scripts/smoke_test.py https://machine-monitor-teal.vercel.app
+```
+
 [`vercel.json`](vercel.json) tells Vercel to build the [`Dockerfile`](Dockerfile), and to deploy
 only the `main` branch. It needs three variables: `DATABASE_URL`, `SECRET_KEY` and `PORT=8000`. The
 service refuses to start in production without the first two.
