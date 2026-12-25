@@ -9,7 +9,9 @@ from sqlalchemy import Engine, select
 from test_ingest import NOON, batch, send
 from test_replay import PER_BATCH, WEEK
 
-from machine_monitor.database import minutes
+from machine_monitor.alerting import find_episodes
+from machine_monitor.clock import to_minute
+from machine_monitor.database import alerts, minutes
 from machine_monitor.features import FEATURES, WINDOW_MINUTES
 from training.dataset import Readings, to_seconds
 from training.score import SHIPPED, Detector
@@ -45,6 +47,15 @@ def test_a_week_through_the_api_gives_the_features_the_training_script_gets(
     assert np.isnan(features[-1]).all()
     assert np.sum(~np.isnan(scores)) > 6000
     assert np.array_equal(scores, Detector.load(SHIPPED).score(features), equal_nan=True)
+
+    # And the alerts are the ones that the offline score counts.
+    detector = Detector.load(SHIPPED)
+    offline = find_episodes(expected_minute[:-1], detector.score(expected[:-1]), detector.limits)
+    with engine.connect() as conn:
+        rows = conn.execute(select(alerts).order_by(alerts.c.opened_at)).all()
+    opened = [to_minute(row.opened_at) for row in rows if not row.withdrawn]
+    assert opened == [episode.opened_at for episode in offline]
+    assert len(opened) >= 2  # failure 4 and the false alarm of 17 July
 
     # Training runs on the whole file. Four hours in, that makes no difference any more.
     all_minutes, all_features = build_features(dataset)

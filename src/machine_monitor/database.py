@@ -81,6 +81,9 @@ minutes = Table(
     # Empty until the minute is over, and when there is not enough data to judge it.
     Column("features", ARRAY(Double)),  # in the order of features.FEATURES
     Column("score", Double),
+    # Where the alert logic stood after this minute, so it can carry on from any point.
+    Column("bad_in_a_row", Integer),
+    Column("alert_since", UtcDateTime),
 )
 
 alerts = Table(
@@ -90,12 +93,40 @@ alerts = Table(
     Column("device_id", ForeignKey("devices.id", ondelete="CASCADE"), nullable=False),
     Column("cause", Text, nullable=False),
     Column("status", Text, nullable=False, server_default="open"),
+    Column("created_at", UtcDateTime, nullable=False, server_default=func.now()),  # our clock
+    # When the trouble began and ended, according to the readings. Late readings can correct it.
     Column("opened_at", UtcDateTime, nullable=False),
+    Column("ended_at", UtcDateTime),
+    # When it was marked as resolved, on the device's clock. A person can do that before it ends.
     Column("resolved_at", UtcDateTime),
+    # Late readings showed that it should never have opened. It is kept, but no longer counts.
+    Column("withdrawn", Boolean, nullable=False, server_default=text("false")),
+    Column("detector", Text),
     Column("details", JSONB, nullable=False, server_default=text("'{}'::jsonb")),
     CheckConstraint("cause IN ('failing', 'quiet')", name="cause"),
     CheckConstraint("status IN ('open', 'acknowledged', 'resolved')", name="status"),
     CheckConstraint("(status = 'resolved') = (resolved_at IS NOT NULL)", name="resolved_at"),
+)
+
+alert_events = Table(
+    "alert_events",
+    metadata,
+    Column("id", BigInteger, Identity(always=True), primary_key=True),
+    Column("alert_id", ForeignKey("alerts.id", ondelete="CASCADE"), nullable=False, index=True),
+    Column("at", UtcDateTime, nullable=False, server_default=func.now()),  # our clock
+    Column("actor", Text, nullable=False),
+    Column("action", Text, nullable=False),
+    Column("note", Text, nullable=False, server_default=""),
+)
+
+operators = Table(
+    "operators",
+    metadata,
+    Column("id", Integer, Identity(always=True), primary_key=True),
+    Column("name", Text, nullable=False),
+    Column("key_hash", LargeBinary, nullable=False, unique=True),
+    # The one device this person may see and act on. Empty means every device.
+    Column("device_id", ForeignKey("devices.id", ondelete="CASCADE"), index=True),
 )
 Index(
     "uq_alerts_one_unresolved_per_cause",

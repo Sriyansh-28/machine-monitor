@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 from conftest import AddDevice
@@ -19,9 +20,9 @@ def last_seen(engine: Engine, device_id: int, minutes_ago: float) -> None:
         conn.execute(update(devices).where(devices.c.id == device_id).values(last_seen_at=moment))
 
 
-def check(engine: Engine, listening_since: datetime = LONG_AGO) -> int:
+def check(engine: Engine, listening_since: datetime = LONG_AGO, now: datetime = NOW) -> int:
     with engine.begin() as conn:
-        return open_quiet_alerts(conn, NOW, listening_since, QUIET_AFTER)
+        return open_quiet_alerts(conn, now, listening_since, QUIET_AFTER)
 
 
 def test_only_the_silent_device_gets_an_alert(engine: Engine, add_device: AddDevice) -> None:
@@ -63,5 +64,21 @@ def test_the_alert_ends_when_the_device_is_back(
     send(client, device.key, batch(1))
     with engine.connect() as conn:
         assert conn.execute(select(alerts.c.status)).scalar_one() == "resolved"
+    last_seen(engine, device.id, -60)
+    assert check(engine, now=NOW + timedelta(hours=2)) == 1  # a later silence is a new alert
+
+
+def test_resolving_a_quiet_alert_by_hand_does_not_bring_it_back(
+    client: TestClient,
+    engine: Engine,
+    add_device: AddDevice,
+    operator: Callable[..., dict[str, str]],
+) -> None:
+    """The device was taken away on purpose, and someone said so."""
+    device = add_device("one")
     last_seen(engine, device.id, 60)
-    assert check(engine) == 1  # a later silence is a new alert
+    check(engine)
+    headers = operator()
+    (alert,) = client.get("/v1/alerts", headers=headers).json()
+    client.post(f"/v1/alerts/{alert['id']}/resolve", json={"note": "Retired"}, headers=headers)
+    assert check(engine) == 0
