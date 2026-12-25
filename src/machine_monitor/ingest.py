@@ -16,6 +16,14 @@ from sqlalchemy import Connection, delete, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 
 from machine_monitor.database import devices, minutes, readings
+from machine_monitor.evaluate import (
+    Span,
+    affected,
+    score_minutes,
+    shipped_detector,
+    to_minute,
+    to_moment,
+)
 from machine_monitor.features import minute_sums
 from machine_monitor.quiet import end_silence
 from machine_monitor.signals import ANALOG, DIGITAL, LIMITS, SCALE, SIGNALS
@@ -102,7 +110,7 @@ def is_possible(reading: Any) -> bool:
 
 
 def store_batch(conn: Connection, device_id: int, batch: Batch, now: datetime) -> Receipt:
-    newest = conn.execute(
+    newest_before = conn.execute(
         select(devices.c.last_reading_at).where(devices.c.id == device_id).with_for_update()
     ).scalar_one()
     rejected = Rejected()
@@ -115,7 +123,7 @@ def store_batch(conn: Connection, device_id: int, batch: Batch, now: datetime) -
         else:
             accepted.append((reading.ts.astimezone(UTC), to_values(reading)))
 
-    times = [ts for ts, _ in accepted] + ([newest] if newest else [])
+    times = [ts for ts, _ in accepted] + ([newest_before] if newest_before else [])
     newest = max(times, default=None)
     if newest:
         # Whole minutes only, so that a minute is always rebuilt from all of its readings.
@@ -126,6 +134,10 @@ def store_batch(conn: Connection, device_id: int, batch: Batch, now: datetime) -
     conflicts = count_conflicts(conn, device_id, accepted) if len(new) < len(accepted) else 0
     if new and newest:
         rebuild_minutes(conn, device_id, {start_of_minute(ts) for ts in new})
+        changed = Span(to_minute(min(new)), to_minute(max(new)))
+        waiting = to_minute(newest_before) if newest_before else None
+        span = affected(changed, waiting, to_minute(newest))
+        score_minutes(conn, shipped_detector(), device_id, span)
         forget_old(conn, device_id, newest)
     conn.execute(
         update(devices)
@@ -180,7 +192,7 @@ def rebuild_minutes(conn: Connection, device_id: int, changed: set[datetime]) ->
         [
             {
                 "device_id": device_id,
-                "minute": datetime.fromtimestamp(minute * 60, UTC),
+                "minute": to_moment(minute),
                 "count": count,
                 "sums": sums,
             }
