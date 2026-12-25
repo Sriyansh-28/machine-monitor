@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from download_data import CSV_NAME, BadDownload, download
+from training.download import CSV_NAME, BadDownload, download
 
 CSV = b"index,timestamp,TP2\n0,2020-02-01 00:00:00,1.5\n10,2020-02-01 00:00:10,1.6\n"
 SHA256 = hashlib.sha256(CSV).hexdigest()

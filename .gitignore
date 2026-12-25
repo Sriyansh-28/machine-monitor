@@ -13,7 +13,7 @@ __pycache__/
 .env.*
 !.env.example
 
-# The dataset and anything cut from it. scripts/download_data.py fetches it.
+# The dataset and anything cut from it. training/download.py fetches it.
 data/
 
 # Local Postgres

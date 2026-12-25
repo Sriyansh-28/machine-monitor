@@ -34,7 +34,7 @@ MetroPT-3: readings from the air compressor of a metro train, February to August
 with four reported air leaks. This fetches it (218 MB) and checks that it arrived whole:
 
 ```sh
-uv run python scripts/download_data.py
+uv run python -m training.download
 ```
 
 Davari, N., Veloso, B., Ribeiro, R. and Gama, J. (2021). MetroPT-3 Dataset. UCI Machine

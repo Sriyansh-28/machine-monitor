@@ -1,6 +1,6 @@
 """Download MetroPT-3 from the UCI Machine Learning Repository and check it arrived whole.
 
-    uv run python scripts/download_data.py
+    uv run python -m training.download
 
 The file (218 MB) goes to data/metropt3.csv, which git ignores. Running it again only
 checks the copy that is already there.
