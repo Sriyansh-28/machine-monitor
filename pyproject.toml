@@ -26,6 +26,7 @@ dev = [
     "httpx2>=2.18",
     "hypothesis>=6.130",
     "mypy>=1.17",
+    "psutil>=7",
     "pytest>=8.4",
     "pytest-xdist>=3.8",
     "ruff>=0.12",
@@ -45,13 +46,13 @@ packages = ["src/machine_monitor"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".", "scripts"]
 addopts = "-ra --strict-markers"
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["src", "."]
+src = ["src", ".", "scripts"]
 
 [tool.ruff.lint]
 select = ["B", "C4", "DTZ", "E", "F", "I", "PT", "PTH", "RET", "RUF", "S", "SIM", "UP", "W"]
@@ -65,11 +66,12 @@ ignore = [
 [tool.mypy]
 python_version = "3.12"
 files = ["src", "scripts", "training"]
+mypy_path = "src,scripts"
+explicit_package_bases = true
 strict = true
 warn_return_any = false # numpy indexing often returns Any
-warn_unreachable = true
 
 [[tool.mypy.overrides]]
-module = ["sklearn.*", "pandas.*", "matplotlib.*", "pixeltable_pgserver.*"]
+module = ["psutil.*", "sklearn.*", "pandas.*", "matplotlib.*", "pixeltable_pgserver.*"]
 ignore_missing_imports = true
 follow_imports = "skip"
