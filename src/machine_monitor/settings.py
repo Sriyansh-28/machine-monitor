@@ -2,7 +2,7 @@
 
 from typing import Literal, Self
 
-from pydantic import SecretStr, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_DATABASE_URL = "postgresql+psycopg://postgres@127.0.0.1:5440/machine_monitor"
@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = "development"
     database_url: str = DEFAULT_DATABASE_URL
     secret_key: SecretStr = SecretStr(DEFAULT_SECRET_KEY)
+    # A device that sends nothing for this long gets an alert.
+    quiet_after_minutes: int = Field(default=15, ge=1)
 
     @field_validator("database_url")
     @classmethod

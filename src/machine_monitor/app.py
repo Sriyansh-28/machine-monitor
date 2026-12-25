@@ -1,13 +1,18 @@
 """The web service."""
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import timedelta
 
 from fastapi import FastAPI, HTTPException, Request
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from machine_monitor import api
+from machine_monitor.body_limit import BodyLimit
 from machine_monitor.database import make_engine
+from machine_monitor.quiet import watch_for_silence
 from machine_monitor.settings import Settings
 
 
@@ -17,11 +22,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        quiet_after = timedelta(minutes=settings.quiet_after_minutes)
+        watcher = asyncio.create_task(watch_for_silence(engine, quiet_after))
         yield
+        watcher.cancel()
         engine.dispose()
 
     app = FastAPI(title="Machine monitor", lifespan=lifespan)
     app.state.engine = engine
+    app.state.settings = settings
+    app.add_middleware(BodyLimit, max_bytes=1_000_000)
+    app.include_router(api.router)
 
     @app.get("/healthz", tags=["health"])
     def healthz() -> dict[str, str]:
